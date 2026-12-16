@@ -548,4 +548,8 @@ void main()  {
 
     //Aqui segun el tipo de usuario que sea le aparecera un menu
 
+
+
+
+    tonto
 }
