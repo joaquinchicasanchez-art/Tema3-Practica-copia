@@ -40,6 +40,37 @@ void main() {
 
     boolean ejecutar = true, logueado = false;
 
+    String cargarSimulacion;
+    do {
+        cargarSimulacion = IO.readln("¿Desea cargar datos de simulación (usuario, propietario y vivienda)? (s/n): ").trim();
+        if (!cargarSimulacion.equalsIgnoreCase("s") && !cargarSimulacion.equalsIgnoreCase("n")) {
+            IO.println("Por favor, responde 's' o 'n'.");
+        }
+    } while (!cargarSimulacion.equalsIgnoreCase("s") && !cargarSimulacion.equalsIgnoreCase("n"));
+
+    if (cargarSimulacion.equalsIgnoreCase("s")) {
+        user1 = new Usuario("lucia", "1234");
+        user1.setEmail("lucia@ejemplo.com");
+        user1.setTlf("611223344");
+        user1.setDireccion("Calle Real 10");
+
+        prop1 = new Propietario("javier", "1234");
+        prop1.setEmail("javier@ejemplo.com");
+        prop1.setTlf("622334455");
+        prop1.setDireccion("Paseo del Salón 5");
+
+        Vivienda vivSimulada = new Vivienda(
+                "Piso en Granada",
+                "Granada",
+                "Pedro Antonio de Alarcón",
+                6,
+                40.0
+        );
+        prop1.setVivienda1(vivSimulada);
+
+        IO.println("Datos de simulación cargados: usuario 'lucia', propietario 'javier' y vivienda 'Piso en Granada'. Contraseñas todas 1234");
+    }
+
     do {
 
         IO.println(Menus.logo());
@@ -269,14 +300,34 @@ void main() {
                         if (ocup1 != null) {
                             IO.println("Alojamientos sin disponibilidad en esas fechas:");
                             IO.println(ocup1);
-                            if (ocup2 != null) IO.println("\n" + ocup2);
+                            IO.println("-> No está disponible en las fechas seleccionadas; prueba con otras fechas.");
+                            if (ocup2 != null) {
+                                IO.println("\n" + ocup2);
+                                IO.println("-> No está disponible en las fechas seleccionadas; prueba con otras fechas.");
+                            }
                             IO.println("");
                         }
 
                         if (peq1 != null) {
                             IO.println("Alojamientos para menos huéspedes de los que buscas:");
                             IO.println(peq1);
-                            if (peq2 != null) IO.println("\n" + peq2);
+                            if (peq1.estaLibre(fechaEntrada, fechaSalida)) {
+                                IO.println("-> Está disponible en esas fechas, pero no para " + numHuespedes
+                                        + " huéspedes (capacidad máxima: " + peq1.getNumHuespedes() + ").");
+                            } else {
+                                IO.println("-> No tiene capacidad para " + numHuespedes
+                                        + " huéspedes (máximo: " + peq1.getNumHuespedes() + ") y además está ocupada en esas fechas.");
+                            }
+                            if (peq2 != null) {
+                                IO.println("\n" + peq2);
+                                if (peq2.estaLibre(fechaEntrada, fechaSalida)) {
+                                    IO.println("-> Está disponible en esas fechas, pero no para " + numHuespedes
+                                            + " huéspedes (capacidad máxima: " + peq2.getNumHuespedes() + ").");
+                                } else {
+                                    IO.println("-> No tiene capacidad para " + numHuespedes
+                                            + " huéspedes (máximo: " + peq2.getNumHuespedes() + ") y además está ocupada en esas fechas.");
+                                }
+                            }
                             IO.println("");
                         }
 
@@ -340,26 +391,32 @@ void main() {
                             IO.println("Nueva fecha de entrada:");
                             do {
                                 anio = Integer.parseInt(IO.readln("Año: "));
+                                if (anio < 2026 || anio > 2100) IO.println("El año tiene que estar entre 2026 y 2100");
                             } while (anio < 2026 || anio > 2100);
                             do {
                                 mes = Integer.parseInt(IO.readln("Mes (1-12): "));
+                                if (mes < 1 || mes > 12) IO.println("El mes tiene que estar entre 1 y 12");
                             } while (mes < 1 || mes > 12);
                             diasDelMes = LocalDate.of(anio, mes, 1).lengthOfMonth();
                             do {
                                 dia = Integer.parseInt(IO.readln("Dia (1-" + diasDelMes + "): "));
+                                if (dia < 1 || dia > diasDelMes) IO.println("Ese dia no existe en ese mes");
                             } while (dia < 1 || dia > diasDelMes);
                             LocalDate nuevaEntrada = LocalDate.of(anio, mes, dia);
 
                             IO.println("Nueva fecha de salida:");
                             do {
                                 anio = Integer.parseInt(IO.readln("Año: "));
+                                if (anio < 2026 || anio > 2100) IO.println("El año tiene que estar entre 2026 y 2100");
                             } while (anio < 2026 || anio > 2100);
                             do {
                                 mes = Integer.parseInt(IO.readln("Mes (1-12): "));
+                                if (mes < 1 || mes > 12) IO.println("El mes tiene que estar entre 1 y 12");
                             } while (mes < 1 || mes > 12);
                             diasDelMes = LocalDate.of(anio, mes, 1).lengthOfMonth();
                             do {
                                 dia = Integer.parseInt(IO.readln("Dia (1-" + diasDelMes + "): "));
+                                if (dia < 1 || dia > diasDelMes) IO.println("Ese dia no existe en ese mes");
                             } while (dia < 1 || dia > diasDelMes);
                             LocalDate nuevaSalida = LocalDate.of(anio, mes, dia);
 
@@ -471,9 +528,9 @@ void main() {
                     case 2:
                         do {
                             IO.println("""
-                                    1. Añadir viviendas
-                                    2. Editar datos de tus viviendas
-                                    3. Salir
+1. Añadir viviendas
+2. Editar datos de tus viviendas
+3. Salir
                                     """);
                             opModViv = Integer.parseInt(IO.readln("Elige opcion (1-3): "));
 
