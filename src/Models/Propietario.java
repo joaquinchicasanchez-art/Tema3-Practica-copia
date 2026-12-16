@@ -10,20 +10,16 @@ public class Propietario {
     private String tlf;
     private Vivienda vivienda1;
 
-    //Consgtructor
     public Propietario(String propietario, String contrasenia) {
         propietariosCreados++;
-        codigo = propietariosCreados;
+        this.codigo = propietariosCreados;
         this.propietario = propietario;
         this.contrasenia = contrasenia;
-        direccion = "";
-        tlf = "";
-        email = "";
-        vivienda1 = null;
+        this.direccion = "";
+        this.tlf = "";
+        this.email = "";
+        this.vivienda1 = null;
     }
-
-    //Getters y setters
-
 
     public int getCodigo() {
         return codigo;
@@ -81,7 +77,6 @@ public class Propietario {
         this.vivienda1 = vivienda1;
     }
 
-
     public String getEmail() {
         return email;
     }
@@ -90,46 +85,40 @@ public class Propietario {
         this.email = email;
     }
 
-    //Otros metodos
     public static boolean crearPropietarios() {
-        if (propietariosCreados >= 2) return false;
-        return true;
+        return propietariosCreados < 2;
     }
 
     public static boolean haypropietarios() {
-        if (propietariosCreados == 0) return false;
-        return true;
+        return propietariosCreados > 0;
     }
 
     public String mostrarViviendas() {
-        String viviendas = "";
         if (vivienda1 == null) {
             return "No hay viviendas disponibles";
-        } else {
-            viviendas += "Vivienda: " + vivienda1.getNombre() + " (ID " + vivienda1.getCodigo() + " )";
         }
-        return viviendas;
+        return vivienda1.toString();
     }
 
-
     public String verReservasViviendas() {
-        String resViv = "";
         if (vivienda1 == null) {
             return "No hay viviendas creadas";
-        } else {
-            if (vivienda1.getReserva1() != null) {
-                resViv += "ID Reserva: " + vivienda1.getReserva1().getCodigo() + ", Vivienda: " + vivienda1.getNombre() + " Usuario: " + vivienda1.usuarioReserva1();
-            }
-            if (vivienda1.getReserva2() != null) {
-                resViv += "ID Reserva: " + vivienda1.getReserva2().getCodigo() + ", Vivienda: " + vivienda1.getNombre() + " Usuario: " + vivienda1.usuarioReserva2();
-            }
-
         }
-
+        String resViv = "";
+        if (vivienda1.getReserva1() != null) {
+            resViv += vivienda1.getReserva1().toString();
+        }
+        if (vivienda1.getReserva2() != null) {
+            if (vivienda1.getReserva1() != null) resViv += "\n\n";
+            resViv += vivienda1.getReserva2().toString();
+        }
+        if (resViv.isEmpty()) {
+            return "No hay reservas realizadas en esta vivienda";
+        }
         return resViv;
     }
 
-    public String pintaPropietario() { //No se muestra contraseña porque seria fallo de seguridad
+    public String pintaPropietario() {
         return """
                 ╭──────────────────────────────────────────╮
                 │  👤 PERFIL DE PROPIETARIO                │
@@ -142,7 +131,6 @@ public class Propietario {
                 """.formatted(propietario, email, tlf, direccion);
     }
 
-    //toString
     @Override
     public String toString() {
         return "=== Propietario con ID: " + codigo + " ===\n"

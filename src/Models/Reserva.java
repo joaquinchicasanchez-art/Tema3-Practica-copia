@@ -5,7 +5,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 
 public class Reserva {
-    //Formato de fecha dd/MM/yyyy, el mismo para todas las reservas
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private int codigo = 0;
@@ -19,8 +18,7 @@ public class Reserva {
     private double precioNoche;
     private double precioTotal;
 
-    //Constructor
-    public Reserva(int codigo, Usuario usuario, Vivienda vivienda, LocalDate fechaEntrada, LocalDate fechaSalida, int numHuespedes) {
+    public Reserva(Usuario usuario, Vivienda vivienda, LocalDate fechaEntrada, LocalDate fechaSalida, int numHuespedes) {
         reservasCreadas++;
         this.codigo = reservasCreadas;
         this.usuario = usuario;
@@ -28,13 +26,14 @@ public class Reserva {
         this.fechaEntrada = fechaEntrada;
         this.fechaSalida = fechaSalida;
         this.numHuespedes = numHuespedes;
+        recalcularImporte();
+    }
+
+    public void recalcularImporte() {
         this.numNoches = ChronoUnit.DAYS.between(fechaEntrada, fechaSalida);
         this.precioNoche = vivienda.getPrecioNoche();
         this.precioTotal = this.numNoches * this.precioNoche;
     }
-
-    //Getters y setters
-
 
     public int getCodigo() {
         return codigo;
@@ -116,25 +115,19 @@ public class Reserva {
         this.precioTotal = precioTotal;
     }
 
-    //Otros metodos
-
     public String titularReserva() {
         return usuario.getUsuario();
     }
 
-    //toString
     @Override
     public String toString() {
         return "=== Reserva con ID: " + codigo + " ===\n"
-                //Pongo solo el nombre del usuario y de la vivienda, no el objeto entero
                 + "Usuario: " + usuario.getUsuario() + "\n"
                 + "Vivienda: " + vivienda.getNombre() + " (ID: " + vivienda.getCodigo() + ")\n"
                 + "Noches: " + numNoches + "\n"
-                //Las fechas las paso a texto con el formato de arriba
                 + "Entrada: " + fechaEntrada.format(FORMATO) + "\n"
                 + "Salida: " + fechaSalida.format(FORMATO) + "\n"
                 + "Huéspedes: " + numHuespedes + "\n"
                 + "Precio por noche: " + precioNoche + " € · Precio total: " + precioTotal + " €";
     }
-
 }

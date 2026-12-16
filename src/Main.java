@@ -1,11 +1,13 @@
+import Models.Administrador;
 import Models.Propietario;
+import Models.Reserva;
 import Models.Usuario;
-import Menus.Menus;
 import Models.Vivienda;
+import Menus.Menus;
 import Utils.Utils;
 import java.time.LocalDate;
 
-void main()  {
+void main() {
 
     Usuario usuarioRef = null;
     Usuario user1 = null;
@@ -15,28 +17,29 @@ void main()  {
     Propietario prop2 = null;
     Propietario propRef = null;
 
+    Administrador admin = new Administrador();
+    Administrador adminRef = null;
+
     Vivienda vivRef = null;
 
     String usuario = "", contrasenia = "", usuarioMod, contraseniaMod, contraseniaTecladoMod,
             direccionMod, tlfMod, emailMod, emailTecladoMod = "", nombreViv, localidadViv,
             direccionViv, nombreVivMod, localidadVivMod, direccionVivMod, nombreProp, contraseniaPropTeclado,
-            contraseniaProp, direccionProp, tlfProp, emailProp, emailPropTeclado = "";
+            contraseniaProp, direccionProp, tlfProp, emailProp, emailPropTeclado = "",
+            adminMod, contraseniaAdminTecladoMod, contraseniaAdminMod, emailAdminTecladoMod = "",
+            emailAdminMod, tlfAdminMod, direccionAdminMod;
 
-    int op, op2, opcionUser = 0, opcionProp = 0, opcionModPerfil = 0, numHuespedesViv = 0, numHuespedesVivMod = 0,
-            opModViv = 0, opcionModVivienda = 0, opElegirViv = 0, opcionModProp = 0;
+    int op, op2, opcionUser = 0, opcionProp = 0, opcionAdmin = 0, opcionModPerfil = 0,
+            numHuespedesViv = 0, numHuespedesVivMod = 0, opModViv = 0, opcionModVivienda = 0,
+            opcionModProp = 0, opcionModAdmin = 0;
 
     double precioNocheViv = 0, precioNocheVivMod = 0;
 
-    //Variables para pedir las fechas por teclado
     int anio = 0, mes = 0, dia = 0, diasDelMes = 0;
     LocalDate inicio = null, fin = null;
 
     boolean ejecutar = true, logueado = false;
 
-    //TODO: Nos queda la busqueda de alojamientos, añadir y modificar reservas y establecer periodo no disponible
-
-    //Opcion mod lo usamos para modificar el usuario (los que tenga mod igual)
-    //Añadimos este while para cuando el usuario cierre sesion no se termine el programa
     do {
 
         IO.println(Menus.logo());
@@ -46,52 +49,46 @@ void main()  {
 
             switch (op) {
                 case 1: {
+                    if (!Usuario.hayUsuarios()) IO.println("AVISO: No hay usuarios registrados en la aplicacion");
+                    if (!Propietario.haypropietarios()) IO.println("AVISO: No hay propietarios registrados en la aplicacion");
 
-                    if (!Usuario.hayUsuarios() && !Propietario.haypropietarios()) {
-                        IO.println("No hay usuarios ni propietarios en la aplicacion");
-                    } else {
-                        if (!Usuario.hayUsuarios()) IO.println("AVISO: No hay usuarios en la aplicacion");
-                        if (!Propietario.haypropietarios()) IO.println("AVISO: No hay propietarios en la aplicacion");
-                        do {
-                            usuario = IO.readln("Introduce usuario: ");
-                            contrasenia = IO.readln("Introduce contraseña: ");
+                    do {
+                        usuario = IO.readln("Introduce usuario: ");
+                        contrasenia = IO.readln("Introduce contraseña: ");
 
-                            if (user1 != null && user1.getUsuario().equalsIgnoreCase(usuario) &&
-                                    user1.getContrasenia().equals(contrasenia)) {
-                                usuarioRef = user1;
-                                logueado = true;
-                            } else if (user2 != null && user2.getUsuario().equalsIgnoreCase(usuario) &&
-                                    user2.getContrasenia().equals(contrasenia)) {
-                                usuarioRef = user2;
-                                logueado = true;
-                            } else if (prop1 != null && prop1.getPropietario().equalsIgnoreCase(usuario) &&
-                                    prop1.getContrasenia().equals(contrasenia)) {
-                                propRef = prop1;
-                                logueado = true;
-                            } else if (prop2 != null && prop2.getPropietario().equalsIgnoreCase(usuario) &&
-                                    prop2.getContrasenia().equals(contrasenia)) {
-                                propRef = prop2;
-                                logueado = true;
-                            } else {
-                                IO.println("Credenciales incorrectas");
-                            }
+                        if (user1 != null && user1.getUsuario().equalsIgnoreCase(usuario) &&
+                                user1.getContrasenia().equals(contrasenia)) {
+                            usuarioRef = user1;
+                            logueado = true;
+                        } else if (user2 != null && user2.getUsuario().equalsIgnoreCase(usuario) &&
+                                user2.getContrasenia().equals(contrasenia)) {
+                            usuarioRef = user2;
+                            logueado = true;
+                        } else if (prop1 != null && prop1.getPropietario().equalsIgnoreCase(usuario) &&
+                                prop1.getContrasenia().equals(contrasenia)) {
+                            propRef = prop1;
+                            logueado = true;
+                        } else if (prop2 != null && prop2.getPropietario().equalsIgnoreCase(usuario) &&
+                                prop2.getContrasenia().equals(contrasenia)) {
+                            propRef = prop2;
+                            logueado = true;
+                        } else if (admin.getUsuario().equalsIgnoreCase(usuario) &&
+                                admin.getContrasenia().equals(contrasenia)) {
+                            adminRef = admin;
+                            logueado = true;
+                        } else {
+                            IO.println("Credenciales incorrectas");
+                        }
 
-                        } while (!logueado);
-
-                    }
-
+                    } while (!logueado);
 
                     break;
                 }
                 case 2: {
-
-                    //Hacemos este if para saber si se ha llegado al maximo de usuarios creados (2)
                     if (!Usuario.crearUsuarios() && !Propietario.crearPropietarios()) {
-                        IO.println("Lo sentimos, ya has llegado al limite de usuario y propietarios que se pueden crear");
+                        IO.println("Lo sentimos, ya has llegado al limite de usuarios y propietarios que se pueden crear");
                     } else {
-
                         do {
-
                             op2 = Integer.parseInt(IO.readln("""
                                     ╭────────────────────────────────────╮
                                     │         📝 NUEVO REGISTRO          │
@@ -107,9 +104,7 @@ void main()  {
                                 case 1: {
                                     if (!Usuario.crearUsuarios()) IO.println("No se pueden crear mas usuarios");
                                     else {
-
                                         IO.println("REGISTRO DE USUARIO");
-
                                         usuario = IO.readln("Introduce usuario: ");
                                         contrasenia = IO.readln("Introduce contraseña: ");
 
@@ -117,23 +112,18 @@ void main()  {
                                             user1 = new Usuario(usuario, contrasenia);
                                             usuarioRef = user1;
                                             logueado = true;
-
                                         } else if (user2 == null) {
                                             user2 = new Usuario(usuario, contrasenia);
                                             usuarioRef = user2;
                                             logueado = true;
                                         }
                                     }
-
                                     break;
                                 }
-
                                 case 2: {
-                                    if (!Propietario.crearPropietarios()) IO.println("No se pueden crear mas usuarios");
+                                    if (!Propietario.crearPropietarios()) IO.println("No se pueden crear mas propietarios");
                                     else {
-
                                         IO.println("REGISTRO DE PROPIETARIOS");
-
                                         usuario = IO.readln("Introduce usuario: ");
                                         contrasenia = IO.readln("Introduce contraseña: ");
 
@@ -141,14 +131,12 @@ void main()  {
                                             prop1 = new Propietario(usuario, contrasenia);
                                             propRef = prop1;
                                             logueado = true;
-
                                         } else if (prop2 == null) {
                                             prop2 = new Propietario(usuario, contrasenia);
                                             propRef = prop2;
                                             logueado = true;
                                         }
                                     }
-
                                     break;
                                 }
                                 case 3: {
@@ -161,9 +149,7 @@ void main()  {
                             }
 
                         } while (op2 != 3 && op2 != 2 && op2 != 1);
-
                     }
-
                     break;
                 }
                 case 3: {
@@ -175,71 +161,260 @@ void main()  {
                     IO.println("Opcion incorrecta");
             }
 
-
         } while (ejecutar && !logueado);
-
-        //Entramos en la aplicacion una vez iniciado sesion
 
         IO.println(Utils.limpiaPantalla());
 
-        //MENU DE USUARIO //Por hacer: buscar alojamientos, modificar reservas
+        // ==================== MENU DE USUARIO ====================
         if (usuarioRef != null) {
             IO.println("Bienvenido/a %s, busque un alojamiento para sus próximas vacaciones"
                     .formatted(usuarioRef.getUsuario()));
-            //Utilizamos el utils para escribir el menu
 
             do {
-
                 IO.println(Menus.menuUsuario());
-
                 opcionUser = Integer.parseInt(IO.readln("Elige opcion (1-6): "));
-                switch (opcionUser) {
-                    case 1://Buscar alojamientos //TODO
 
+                switch (opcionUser) {
+                    case 1: { // Búsqueda de alojamientos y reserva
+                        String ciudadBuscada = IO.readln("Introduzca una ciudad para buscar: ");
+
+                        IO.println("Introduzca la fecha de entrada:");
+                        do {
+                            anio = Integer.parseInt(IO.readln("Año: "));
+                            if (anio < 2026 || anio > 2100) IO.println("El año tiene que estar entre 2026 y 2100");
+                        } while (anio < 2026 || anio > 2100);
+                        do {
+                            mes = Integer.parseInt(IO.readln("Mes (1-12): "));
+                            if (mes < 1 || mes > 12) IO.println("El mes tiene que estar entre 1 y 12");
+                        } while (mes < 1 || mes > 12);
+                        diasDelMes = LocalDate.of(anio, mes, 1).lengthOfMonth();
+                        do {
+                            dia = Integer.parseInt(IO.readln("Dia (1-" + diasDelMes + "): "));
+                            if (dia < 1 || dia > diasDelMes) IO.println("Ese dia no existe en ese mes");
+                        } while (dia < 1 || dia > diasDelMes);
+                        LocalDate fechaEntrada = LocalDate.of(anio, mes, dia);
+
+                        IO.println("Introduzca la fecha de salida:");
+                        do {
+                            anio = Integer.parseInt(IO.readln("Año: "));
+                            if (anio < 2026 || anio > 2100) IO.println("El año tiene que estar entre 2026 y 2100");
+                        } while (anio < 2026 || anio > 2100);
+                        do {
+                            mes = Integer.parseInt(IO.readln("Mes (1-12): "));
+                            if (mes < 1 || mes > 12) IO.println("El mes tiene que estar entre 1 y 12");
+                        } while (mes < 1 || mes > 12);
+                        diasDelMes = LocalDate.of(anio, mes, 1).lengthOfMonth();
+                        do {
+                            dia = Integer.parseInt(IO.readln("Dia (1-" + diasDelMes + "): "));
+                            if (dia < 1 || dia > diasDelMes) IO.println("Ese dia no existe en ese mes");
+                        } while (dia < 1 || dia > diasDelMes);
+                        LocalDate fechaSalida = LocalDate.of(anio, mes, dia);
+
+                        if (!fechaSalida.isAfter(fechaEntrada)) {
+                            IO.println("La fecha de salida debe ser posterior a la de entrada.");
+                            break;
+                        }
+
+                        int numHuespedes = Integer.parseInt(IO.readln("Introduzca el número de huéspedes: "));
+                        IO.println("Buscando alojamientos...\n");
+
+                        Vivienda v1 = (prop1 != null) ? prop1.getVivienda1() : null;
+                        Vivienda v2 = (prop2 != null) ? prop2.getVivienda1() : null;
+
+                        boolean v1EnCiudad = v1 != null && v1.getLocalidad().equalsIgnoreCase(ciudadBuscada);
+                        boolean v2EnCiudad = v2 != null && v2.getLocalidad().equalsIgnoreCase(ciudadBuscada);
+
+                        if (!v1EnCiudad && !v2EnCiudad) {
+                            IO.println("No hay ninguna vivienda en esa localidad.");
+                            break;
+                        }
+
+                        // Clasificación en los 3 apartados (cada vivienda en uno solo)
+                        Vivienda disp1 = null, disp2 = null;
+                        Vivienda ocup1 = null, ocup2 = null;
+                        Vivienda peq1 = null, peq2 = null;
+
+                        if (v1EnCiudad) {
+                            if (!v1.cabenHuespedes(numHuespedes)) {
+                                peq1 = v1;
+                            } else if (v1.estaLibre(fechaEntrada, fechaSalida)) {
+                                disp1 = v1;
+                            } else {
+                                ocup1 = v1;
+                            }
+                        }
+
+                        if (v2EnCiudad) {
+                            if (!v2.cabenHuespedes(numHuespedes)) {
+                                if (peq1 == null) peq1 = v2;
+                                else peq2 = v2;
+                            } else if (v2.estaLibre(fechaEntrada, fechaSalida)) {
+                                if (disp1 == null) disp1 = v2;
+                                else disp2 = v2;
+                            } else {
+                                if (ocup1 == null) ocup1 = v2;
+                                else ocup2 = v2;
+                            }
+                        }
+
+                        if (disp1 != null) {
+                            IO.println("Hemos encontrado los siguientes alojamientos con disponibilidad:");
+                            IO.println(disp1);
+                            if (disp2 != null) IO.println("\n" + disp2);
+                            IO.println("");
+                        } else {
+                            IO.println("No hay alojamientos con disponibilidad en esas fechas.\n");
+                        }
+
+                        if (ocup1 != null) {
+                            IO.println("Alojamientos sin disponibilidad en esas fechas:");
+                            IO.println(ocup1);
+                            if (ocup2 != null) IO.println("\n" + ocup2);
+                            IO.println("");
+                        }
+
+                        if (peq1 != null) {
+                            IO.println("Alojamientos para menos huéspedes de los que buscas:");
+                            IO.println(peq1);
+                            if (peq2 != null) IO.println("\n" + peq2);
+                            IO.println("");
+                        }
+
+                        // Opción de reservar si hay al menos una disponible
+                        if (disp1 != null) {
+                            String quiereReservar = IO.readln("¿Deseas reservar alguno de los alojamientos disponibles? (s/n): ");
+                            if (quiereReservar.equalsIgnoreCase("s")) {
+                                if (!usuarioRef.tieneHuecoReserva()) {
+                                    IO.println("Has alcanzado el límite máximo de 2 reservas por usuario.");
+                                } else {
+                                    int idElegido = Integer.parseInt(IO.readln("Introduce el ID del alojamiento a reservar: "));
+                                    Vivienda elegida = null;
+                                    if (disp1.getCodigo() == idElegido) elegida = disp1;
+                                    else if (disp2 != null && disp2.getCodigo() == idElegido) elegida = disp2;
+
+                                    if (elegida == null) {
+                                        IO.println("El ID introducido no corresponde a un alojamiento disponible.");
+                                    } else if (!elegida.tieneHuecoReserva()) {
+                                        IO.println("Esta vivienda ya ha alcanzado el límite máximo de 2 reservas.");
+                                    } else {
+                                        Reserva nuevaReserva = new Reserva(usuarioRef, elegida, fechaEntrada, fechaSalida, numHuespedes);
+                                        usuarioRef.anadirReserva(nuevaReserva);
+                                        elegida.anadirReserva(nuevaReserva);
+                                        IO.println("¡Reserva realizada con éxito!");
+                                        IO.println(nuevaReserva);
+                                    }
+                                }
+                            }
+                        }
                         break;
-                    case 2://Ver reservas
-                        Utils.pausa(1000);
+                    }
+
+                    case 2: // Ver reservas
+                        Utils.pausa(500);
                         IO.println(usuarioRef.verReservas());
                         break;
-                    case 3://Modificar reservas //TODO
 
+                    case 3: { // Modificar o cancelar mis reservas
+                        if (usuarioRef.getReserva1() == null && usuarioRef.getReserva2() == null) {
+                            IO.println("No tienes reservas para modificar o cancelar.");
+                            break;
+                        }
+
+                        IO.println(usuarioRef.verReservas());
+                        int idRes = Integer.parseInt(IO.readln("\nIntroduce el ID de la reserva a gestionar (0 para volver): "));
+                        if (idRes == 0) break;
+
+                        Reserva resGestion = usuarioRef.buscarReservaPorCodigo(idRes);
+                        if (resGestion == null) {
+                            IO.println("No se ha encontrado ninguna reserva tuya con ese ID.");
+                            break;
+                        }
+
+                        int opGestionRes = Integer.parseInt(IO.readln("""
+                                1.- Modificar fechas o huéspedes
+                                2.- Cancelar reserva
+                                3.- Volver
+                                Elige una opción:\s"""));
+
+                        if (opGestionRes == 1) {
+                            IO.println("Nueva fecha de entrada:");
+                            do {
+                                anio = Integer.parseInt(IO.readln("Año: "));
+                            } while (anio < 2026 || anio > 2100);
+                            do {
+                                mes = Integer.parseInt(IO.readln("Mes (1-12): "));
+                            } while (mes < 1 || mes > 12);
+                            diasDelMes = LocalDate.of(anio, mes, 1).lengthOfMonth();
+                            do {
+                                dia = Integer.parseInt(IO.readln("Dia (1-" + diasDelMes + "): "));
+                            } while (dia < 1 || dia > diasDelMes);
+                            LocalDate nuevaEntrada = LocalDate.of(anio, mes, dia);
+
+                            IO.println("Nueva fecha de salida:");
+                            do {
+                                anio = Integer.parseInt(IO.readln("Año: "));
+                            } while (anio < 2026 || anio > 2100);
+                            do {
+                                mes = Integer.parseInt(IO.readln("Mes (1-12): "));
+                            } while (mes < 1 || mes > 12);
+                            diasDelMes = LocalDate.of(anio, mes, 1).lengthOfMonth();
+                            do {
+                                dia = Integer.parseInt(IO.readln("Dia (1-" + diasDelMes + "): "));
+                            } while (dia < 1 || dia > diasDelMes);
+                            LocalDate nuevaSalida = LocalDate.of(anio, mes, dia);
+
+                            int nuevosHuespedes = Integer.parseInt(IO.readln("Nuevo número de huéspedes: "));
+
+                            Vivienda vivRes = resGestion.getVivienda();
+                            if (!nuevaSalida.isAfter(nuevaEntrada)) {
+                                IO.println("La fecha de salida debe ser posterior a la de entrada.");
+                            } else if (!vivRes.cabenHuespedes(nuevosHuespedes)) {
+                                IO.println("La vivienda no admite tantos huéspedes.");
+                            } else if (!vivRes.estaLibreExcluyendo(nuevaEntrada, nuevaSalida, resGestion)) {
+                                IO.println("La vivienda no está disponible en esas nuevas fechas.");
+                            } else {
+                                resGestion.setFechaEntrada(nuevaEntrada);
+                                resGestion.setFechaSalida(nuevaSalida);
+                                resGestion.setNumHuespedes(nuevosHuespedes);
+                                resGestion.recalcularImporte();
+                                IO.println("Reserva modificada correctamente:");
+                                IO.println(resGestion);
+                            }
+                        } else if (opGestionRes == 2) {
+                            // Cancelar en AMBOS sitios (usuario y vivienda)
+                            Vivienda vivRes = resGestion.getVivienda();
+                            usuarioRef.quitarReserva(resGestion);
+                            vivRes.quitarReserva(resGestion);
+                            IO.println("Reserva cancelada correctamente.");
+                        }
                         break;
-                    case 4://Ver perfil
+                    }
+
+                    case 4: // Ver perfil
                         IO.println(usuarioRef.pintaUsuario());
                         break;
-                    case 5://Modificar perfil
-                        do {
 
+                    case 5: // Modificar perfil
+                        do {
                             IO.println(usuarioRef.pintaUsuario());
                             IO.println(Menus.editarUsuario());
                             opcionModPerfil = Integer.parseInt(IO.readln("👉 Elige una opción: "));
 
                             switch (opcionModPerfil) {
                                 case 1:
-
-                                    IO.println("\nCAMBIAR USUARIO\n");
                                     usuarioMod = IO.readln("Introduce usuario a cambiar: ");
                                     usuarioRef.setUsuario(usuarioMod);
                                     IO.println("Nombre de usuario cambiado");
-
                                     break;
                                 case 2:
-
-                                    IO.println("\nCAMBIAR CONTRASEÑA\n");
                                     contraseniaTecladoMod = IO.readln("Escribe tu contraseña actual: ");
-
-                                    if (contraseniaTecladoMod.equalsIgnoreCase(usuarioRef.getContrasenia())) {
-
+                                    if (contraseniaTecladoMod.equals(usuarioRef.getContrasenia())) {
                                         contraseniaMod = IO.readln("Introduce contraseña a cambiar: ");
                                         usuarioRef.setContrasenia(contraseniaMod);
                                         IO.println("Contraseña cambiada");
-
                                     } else IO.println("Contraseña incorrecta");
-
                                     break;
                                 case 3:
-                                    IO.println("\nCAMBIAR EMAIL\n");
-                                    //Preguntamos email actual si ya hemos introducido uno
                                     if (!usuarioRef.getEmail().equalsIgnoreCase("")) {
                                         emailTecladoMod = IO.readln("Introduce email actual: ");
                                     }
@@ -249,61 +424,52 @@ void main()  {
                                         usuarioRef.setEmail(emailMod);
                                         IO.println("Email actualizado");
                                     } else IO.println("Email incorrecto");
-
-
                                     break;
-
                                 case 4:
-
-                                    IO.println("\nCAMBIAR TELEFONO\n");
                                     tlfMod = IO.readln("Introduce telefono: ");
                                     usuarioRef.setTlf(tlfMod);
                                     IO.println("Telefono actualizado");
                                     break;
-
                                 case 5:
-
-                                    IO.println("\nCAMBIAR DIRECCION\n");
                                     direccionMod = IO.readln("Introduce tu nueva direccion: ");
                                     usuarioRef.setDireccion(direccionMod);
-
                                     break;
                                 case 6:
-
-                                    IO.println("Saliendo del sistema");
+                                    IO.println("Saliendo del perfil");
                                     break;
                                 default:
                                     IO.println("Opcion invalida");
                             }
                         } while (opcionModPerfil != 6);
-
                         break;
-                    case 6://Cerrar sesion
+
+                    case 6: // Cerrar sesión
                         IO.println("Cerrando sesion");
-                        Utils.pausa(1500);
+                        Utils.pausa(1000);
                         logueado = false;
                         usuarioRef = null;
                         break;
+
                     default:
                         IO.println("Opcion invalida");
                 }
             } while (opcionUser != 6);
 
-        } else if (propRef != null) { //MENU DE PROPIETARIO
-
+            // ==================== MENU DE PROPIETARIO ====================
+        } else if (propRef != null) {
             IO.println("Bienvenido/a %s, gestione sus viviendas en alquiler".formatted(propRef.getPropietario()));
+
             do {
                 IO.println(Menus.menuPropietario());
                 opcionProp = Integer.parseInt(IO.readln("Elige una opcion (1-7): "));
 
                 switch (opcionProp) {
-                    case 1: //VER MIS VIVIENDAS EN ALQUILER
+                    case 1:
                         IO.println(propRef.mostrarViviendas());
                         break;
-                    case 2://EDITAR MIS VIVIENDAS
 
+                    case 2:
                         do {
-
                             IO.println("""
                                     1. Añadir viviendas
                                     2. Editar datos de tus viviendas
@@ -324,21 +490,17 @@ void main()  {
 
                                         Vivienda nuevaVivienda = new Vivienda(nombreViv, localidadViv, direccionViv,
                                                 numHuespedesViv, precioNocheViv);
-
                                         propRef.setVivienda1(nuevaVivienda);
-
                                         IO.println("Vivienda añadida correctamente");
                                     }
                                     break;
+
                                 case 2:
-                                    //Primero elegimos cual vivienda
                                     if (propRef.getVivienda1() == null) {
                                         IO.println("No hay viviendas disponibles");
                                     } else {
                                         vivRef = propRef.getVivienda1();
-
                                         do {
-
                                             IO.println(vivRef.pintaVivienda());
                                             IO.println(Menus.editarVivienda());
                                             opcionModVivienda = Integer.parseInt(IO.readln("Elige opcion (1-6): "));
@@ -352,17 +514,15 @@ void main()  {
                                                 case 2:
                                                     localidadVivMod = IO.readln("Introduce localidad: ");
                                                     vivRef.setLocalidad(localidadVivMod);
-                                                    IO.println("Nombre actualizado");
+                                                    IO.println("Localidad actualizada");
                                                     break;
                                                 case 3:
-                                                    precioNocheVivMod = Double.parseDouble
-                                                            (IO.readln("Introduce el nuevo precio por noche: "));
+                                                    precioNocheVivMod = Double.parseDouble(IO.readln("Introduce el nuevo precio por noche: "));
                                                     vivRef.setPrecioNoche(precioNocheVivMod);
                                                     IO.println("Nuevo precio actualizado");
                                                     break;
                                                 case 4:
-                                                    numHuespedesVivMod = Integer.parseInt
-                                                            (IO.readln("Introduce nuevo numero de huespedes: "));
+                                                    numHuespedesVivMod = Integer.parseInt(IO.readln("Introduce nuevo numero de huespedes: "));
                                                     vivRef.setNumHuespedes(numHuespedesVivMod);
                                                     IO.println("Nuevo numero de huespedes actualizado");
                                                     break;
@@ -377,11 +537,11 @@ void main()  {
                                                 default:
                                                     IO.println("Opcion invalida");
                                             }
-
-                                            Utils.pausa(1000);
+                                            Utils.pausa(500);
                                         } while (opcionModVivienda != 6);
-                                    }   //llave else
+                                    }
                                     break;
+
                                 case 3:
                                     IO.println("Saliendo");
                                     break;
@@ -389,77 +549,65 @@ void main()  {
                                     IO.println("Opcion invalida");
                             }
                         } while (opModViv != 3);
-
-
                         break;
-                    case 3: //VER RESERVAS DE MIS VIVIENDAS
+
+                    case 3:
                         IO.println(propRef.verReservasViviendas());
-                        Utils.pausa(1000);
+                        Utils.pausa(500);
                         break;
-                    case 4: //ESTABLECER PERIODO NO DISPONIBILIDAD
-                        //Las variables inicio, fin, anio, mes y dia estan declaradas al principio de main
+
+                    case 4:
                         IO.println("=== ESTABLECER PERIODO DE NO DISPONIBILIDAD ===");
                         if (propRef.getVivienda1() == null) {
                             IO.println("No tienes ninguna vivienda en alquiler");
                         } else {
-                            //Fecha de inicio: se pide año, mes y dia, y cada numero se comprueba al escribirlo
                             IO.println("Fecha de inicio:");
                             do {
                                 anio = Integer.parseInt(IO.readln("Año: "));
                                 if (anio < 2026 || anio > 2100) IO.println("El año tiene que estar entre 2026 y 2100");
                             } while (anio < 2026 || anio > 2100);
-
                             do {
                                 mes = Integer.parseInt(IO.readln("Mes (1-12): "));
                                 if (mes < 1 || mes > 12) IO.println("El mes tiene que estar entre 1 y 12");
                             } while (mes < 1 || mes > 12);
-
-                            //Con el año y el mes ya sabemos cuantos dias tiene ese mes
                             diasDelMes = LocalDate.of(anio, mes, 1).lengthOfMonth();
                             do {
                                 dia = Integer.parseInt(IO.readln("Dia (1-" + diasDelMes + "): "));
                                 if (dia < 1 || dia > diasDelMes) IO.println("Ese dia no existe en ese mes");
                             } while (dia < 1 || dia > diasDelMes);
-
                             inicio = LocalDate.of(anio, mes, dia);
 
-                            //Fecha de fin: el mismo proceso
                             IO.println("Fecha de fin:");
                             do {
                                 anio = Integer.parseInt(IO.readln("Año: "));
                                 if (anio < 2026 || anio > 2100) IO.println("El año tiene que estar entre 2026 y 2100");
                             } while (anio < 2026 || anio > 2100);
-
                             do {
                                 mes = Integer.parseInt(IO.readln("Mes (1-12): "));
                                 if (mes < 1 || mes > 12) IO.println("El mes tiene que estar entre 1 y 12");
                             } while (mes < 1 || mes > 12);
-
                             diasDelMes = LocalDate.of(anio, mes, 1).lengthOfMonth();
                             do {
                                 dia = Integer.parseInt(IO.readln("Dia (1-" + diasDelMes + "): "));
                                 if (dia < 1 || dia > diasDelMes) IO.println("Ese dia no existe en ese mes");
                             } while (dia < 1 || dia > diasDelMes);
-
                             fin = LocalDate.of(anio, mes, dia);
 
                             if (fin.isBefore(inicio)) {
                                 IO.println("La fecha de fin no puede ser anterior a la de inicio");
                             } else {
-                                //Guardamos las dos fechas a la vez, que es lo que espera estaLibre()
                                 propRef.getVivienda1().setNoDisponibleInicio(inicio);
                                 propRef.getVivienda1().setNoDisponibleFin(fin);
                                 IO.println("Periodo no disponible establecido");
                             }
                         }
-
-
                         break;
-                    case 5://VER PROPIETARIO
+
+                    case 5:
                         IO.println(propRef.pintaPropietario());
                         break;
-                    case 6://EDITAR PROPIETARIO
 
+                    case 6:
                         do {
                             IO.println(propRef.pintaPropietario());
                             IO.println(Menus.editarUsuario());
@@ -467,30 +615,19 @@ void main()  {
 
                             switch (opcionModProp) {
                                 case 1:
-
-                                    IO.println("\nCAMBIAR NOMBRE\n");
                                     nombreProp = IO.readln("Introduce nombre a cambiar: ");
                                     propRef.setPropietario(nombreProp);
                                     IO.println("Nombre de usuario cambiado");
-
                                     break;
                                 case 2:
-
-                                    IO.println("\nCAMBIAR CONTRASEÑA\n");
                                     contraseniaPropTeclado = IO.readln("Escribe tu contraseña actual: ");
-
-                                    if (contraseniaPropTeclado.equalsIgnoreCase(propRef.getContrasenia())) {
-
+                                    if (contraseniaPropTeclado.equals(propRef.getContrasenia())) {
                                         contraseniaProp = IO.readln("Introduce contraseña a cambiar: ");
                                         propRef.setContrasenia(contraseniaProp);
                                         IO.println("Contraseña cambiada");
-
                                     } else IO.println("Contraseña incorrecta");
-
                                     break;
                                 case 3:
-                                    IO.println("\nCAMBIAR EMAIL\n");
-                                    //Preguntamos email actual si ya hemos introducido uno
                                     if (!propRef.getEmail().equalsIgnoreCase("")) {
                                         emailPropTeclado = IO.readln("Introduce email actual: ");
                                     }
@@ -500,56 +637,195 @@ void main()  {
                                         propRef.setEmail(emailProp);
                                         IO.println("Email actualizado");
                                     } else IO.println("Email incorrecto");
-
-
                                     break;
-
                                 case 4:
-
-                                    IO.println("\nCAMBIAR TELEFONO\n");
                                     tlfProp = IO.readln("Introduce telefono: ");
                                     propRef.setTlf(tlfProp);
                                     IO.println("Telefono actualizado");
                                     break;
-
                                 case 5:
-
-                                    IO.println("\nCAMBIAR DIRECCION\n");
                                     direccionProp = IO.readln("Introduce tu nueva direccion: ");
                                     propRef.setDireccion(direccionProp);
-
                                     break;
                                 case 6:
-
-                                    IO.println("Saliendo del sistema");
-
+                                    IO.println("Saliendo del perfil");
                                     break;
                                 default:
                                     IO.println("Opcion invalida");
                             }
                         } while (opcionModProp != 6);
-
                         break;
-                    case 7://SALIR
+
+                    case 7:
                         IO.println("Cerrando sesion");
-                        Utils.pausa(1500);
+                        Utils.pausa(1000);
                         propRef = null;
                         logueado = false;
                         break;
+
                     default:
                         IO.println("Opcion invalida");
                 }
 
             } while (opcionProp != 7);
 
+            // ==================== MENU DE ADMINISTRADOR ====================
+        } else if (adminRef != null) {
+            IO.println("Bienvenido/a %s, perfil administración".formatted(adminRef.getUsuario()));
 
+            do {
+                IO.println("""
+                        1.- Ver todas las viviendas en alquiler
+                        2.- Ver todos los usuarios del sistema
+                        3.- Ver todas las reservas de viviendas
+                        4.- Cancelar una reserva
+                        5.- Ver mi perfil
+                        6.- Modificar mi perfil
+                        7.- Cerrar sesión
+                        """);
+                opcionAdmin = Integer.parseInt(IO.readln("Elige una opcion (1-7): "));
+
+                switch (opcionAdmin) {
+                    case 1: // Ver todas las viviendas
+                        if ((prop1 == null || prop1.getVivienda1() == null) &&
+                                (prop2 == null || prop2.getVivienda1() == null)) {
+                            IO.println("No hay viviendas en alquiler.");
+                        } else {
+                            if (prop1 != null && prop1.getVivienda1() != null) {
+                                IO.println(prop1.getVivienda1());
+                            }
+                            if (prop2 != null && prop2.getVivienda1() != null) {
+                                IO.println(prop2.getVivienda1());
+                            }
+                        }
+                        break;
+
+                    case 2: // Ver todos los usuarios (y propietarios si aplica)
+                        if (user1 == null && user2 == null && prop1 == null && prop2 == null) {
+                            IO.println("No hay usuarios registrados.");
+                        } else {
+                            if (user1 != null) IO.println(user1);
+                            if (user2 != null) IO.println(user2);
+                            if (prop1 != null) IO.println(prop1);
+                            if (prop2 != null) IO.println(prop2);
+                        }
+                        break;
+
+                    case 3: { // Ver todas las reservas
+                        boolean hayAlguna = false;
+                        if (prop1 != null && prop1.getVivienda1() != null) {
+                            if (prop1.getVivienda1().getReserva1() != null) {
+                                IO.println(prop1.getVivienda1().getReserva1());
+                                hayAlguna = true;
+                            }
+                            if (prop1.getVivienda1().getReserva2() != null) {
+                                IO.println(prop1.getVivienda1().getReserva2());
+                                hayAlguna = true;
+                            }
+                        }
+                        if (prop2 != null && prop2.getVivienda1() != null) {
+                            if (prop2.getVivienda1().getReserva1() != null) {
+                                IO.println(prop2.getVivienda1().getReserva1());
+                                hayAlguna = true;
+                            }
+                            if (prop2.getVivienda1().getReserva2() != null) {
+                                IO.println(prop2.getVivienda1().getReserva2());
+                                hayAlguna = true;
+                            }
+                        }
+                        if (!hayAlguna) {
+                            IO.println("No hay reservas en el sistema.");
+                        }
+                        break;
+                    }
+
+                    case 4: { // Cancelar una reserva
+                        int idCancelar = Integer.parseInt(IO.readln("Introduce el ID de la reserva a cancelar: "));
+                        Reserva reservaEncontrada = null;
+
+                        if (prop1 != null && prop1.getVivienda1() != null) {
+                            reservaEncontrada = prop1.getVivienda1().buscarReservaPorCodigo(idCancelar);
+                        }
+                        if (reservaEncontrada == null && prop2 != null && prop2.getVivienda1() != null) {
+                            reservaEncontrada = prop2.getVivienda1().buscarReservaPorCodigo(idCancelar);
+                        }
+
+                        if (reservaEncontrada == null) {
+                            IO.println("No se ha encontrado ninguna reserva con ese ID.");
+                        } else {
+                            // Quitar de AMBOS sitios: del usuario titular y de la vivienda
+                            reservaEncontrada.getUsuario().quitarReserva(reservaEncontrada);
+                            reservaEncontrada.getVivienda().quitarReserva(reservaEncontrada);
+                            IO.println("Reserva cancelada correctamente por el administrador.");
+                        }
+                        break;
+                    }
+
+                    case 5: // Ver mi perfil
+                        IO.println(adminRef.pintaAdministrador());
+                        break;
+
+                    case 6: // Modificar mi perfil
+                        do {
+                            IO.println(adminRef.pintaAdministrador());
+                            IO.println(Menus.editarUsuario());
+                            opcionModAdmin = Integer.parseInt(IO.readln("👉 Elige una opción: "));
+
+                            switch (opcionModAdmin) {
+                                case 1:
+                                    adminMod = IO.readln("Introduce usuario a cambiar: ");
+                                    adminRef.setUsuario(adminMod);
+                                    IO.println("Nombre de usuario cambiado");
+                                    break;
+                                case 2:
+                                    contraseniaAdminTecladoMod = IO.readln("Escribe tu contraseña actual: ");
+                                    if (contraseniaAdminTecladoMod.equals(adminRef.getContrasenia())) {
+                                        contraseniaAdminMod = IO.readln("Introduce contraseña a cambiar: ");
+                                        adminRef.setContrasenia(contraseniaAdminMod);
+                                        IO.println("Contraseña cambiada");
+                                    } else IO.println("Contraseña incorrecta");
+                                    break;
+                                case 3:
+                                    if (!adminRef.getEmail().equalsIgnoreCase("")) {
+                                        emailAdminTecladoMod = IO.readln("Introduce email actual: ");
+                                    }
+                                    if (emailAdminTecladoMod.equalsIgnoreCase(adminRef.getEmail()) ||
+                                            adminRef.getEmail().equalsIgnoreCase("")) {
+                                        emailAdminMod = IO.readln("Introduce nuevo email: ");
+                                        adminRef.setEmail(emailAdminMod);
+                                        IO.println("Email actualizado");
+                                    } else IO.println("Email incorrecto");
+                                    break;
+                                case 4:
+                                    tlfAdminMod = IO.readln("Introduce telefono: ");
+                                    adminRef.setTlf(tlfAdminMod);
+                                    IO.println("Telefono actualizado");
+                                    break;
+                                case 5:
+                                    direccionAdminMod = IO.readln("Introduce tu nueva direccion: ");
+                                    adminRef.setDireccion(direccionAdminMod);
+                                    break;
+                                case 6:
+                                    IO.println("Saliendo del perfil");
+                                    break;
+                                default:
+                                    IO.println("Opcion invalida");
+                            }
+                        } while (opcionModAdmin != 6);
+                        break;
+
+                    case 7: // Cerrar sesión
+                        IO.println("Cerrando sesion");
+                        Utils.pausa(1000);
+                        adminRef = null;
+                        logueado = false;
+                        break;
+
+                    default:
+                        IO.println("Opcion invalida");
+                }
+            } while (opcionAdmin != 7);
         }
+
     } while (ejecutar);
-
-    //Aqui segun el tipo de usuario que sea le aparecera un menu
-
-
-
-
-    tonto
 }
